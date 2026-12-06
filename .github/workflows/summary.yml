@@ -53,3 +53,5 @@ jobs:
         uses: upptime/uptime-monitor@6d6c65660f4a6720cffa5aafa88e078441dea44c # v1.43.1
         with:
           command: "readme"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

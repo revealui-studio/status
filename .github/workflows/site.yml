@@ -47,6 +47,8 @@ jobs:
         uses: upptime/uptime-monitor@6d6c65660f4a6720cffa5aafa88e078441dea44c # v1.43.1
         with:
           command: "site"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         name: GitHub Pages Deploy
         with:
