@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Intercept `git push`. If the remote moved, rebase onto it and retry.
+# Every other git command is passed through unchanged.
+set -u
+
+real_git=/usr/bin/git
+
+if [[ "${1:-}" != "push" ]]; then
+  exec "$real_git" "$@"
+fi
+
+branch="$("$real_git" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+if [[ -z "$branch" || "$branch" == "HEAD" ]]; then
+  exec "$real_git" "$@"
+fi
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+attempt=1
+while [[ "$attempt" -le 5 ]]; do
+  if "$real_git" "$@" >"$tmp" 2>&1; then
+    cat "$tmp"
+    exit 0
+  fi
+  cat "$tmp" >&2
+  if ! grep -Eq 'non-fast-forward|fetch first|\[rejected\]' "$tmp"; then
+    exit 1
+  fi
+  if [[ "$attempt" -eq 5 ]]; then
+    exit 1
+  fi
+  echo "git push retry: rebasing onto origin/${branch} (attempt ${attempt})" >&2
+  "$real_git" fetch origin "$branch" || "$real_git" fetch --unshallow origin || true
+  if ! "$real_git" rebase --autostash "origin/${branch}"; then
+    "$real_git" rebase --abort || true
+    if ! "$real_git" fetch --unshallow origin; then
+      exit 1
+    fi
+    if ! "$real_git" rebase --autostash "origin/${branch}"; then
+      "$real_git" rebase --abort || true
+      exit 1
+    fi
+  fi
+  sleep $((attempt * 2))
+  attempt=$((attempt + 1))
+done
+
+exit 1
