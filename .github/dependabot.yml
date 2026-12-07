@@ -4,3 +4,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # SemVer cooldown keys are not supported for github-actions.
+    cooldown:
+      default-days: 7
