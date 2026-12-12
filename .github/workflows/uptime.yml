@@ -26,8 +26,9 @@ on:
 permissions:
   contents: read
 
+# Shared by every workflow that commits under history/.
 concurrency:
-  group: status-uptime-${{ github.ref }}
+  group: status-history-writer
   cancel-in-progress: false
 
 jobs:
