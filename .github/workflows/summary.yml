@@ -50,7 +50,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/git-wrap/git"
           echo "$RUNNER_TEMP/git-wrap" >> "$GITHUB_PATH"
       - name: Update summary in README
-        uses: upptime/uptime-monitor@6d6c65660f4a6720cffa5aafa88e078441dea44c # v1.43.1
+        uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
         with:
           command: "readme"
         env:
